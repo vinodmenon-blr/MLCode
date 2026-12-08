@@ -102,6 +102,10 @@ def train(model, optimizer, loss_fn, metric, train_loader, valid_loader,
 def train_conv_net():
     device = check_which_gpu()
     torch.manual_seed(42)  # extra code – ensure reproducibility
+    #padding could be 'valid' or same. 'valid' means there is no zero padding used
+    #in which case the output dimensions will reduce. 'same' means add suffecient zero padding
+    #along the border such that dimensions after convolution does not change
+    #kernel size is filter size
     DefaultConv2d = partial(nn.Conv2d, kernel_size=3, padding="same")
     model = nn.Sequential(
         DefaultConv2d(in_channels=1, out_channels=64, kernel_size=7), nn.ReLU(),
@@ -120,7 +124,20 @@ def train_conv_net():
         nn.Linear(in_features=64, out_features=10),
     ).to(device)
 
+
+
     #Use FashionMNIST data set to train the Convnet for classification
+
+    """
+    1.T.ToImage(): Converts the PIL image into a torchvision.tv_tensors.Image (a torch.Tensor subclass)
+     with shape (C, H, W) — here (1, 28, 28) — while keeping the original torch.uint8 dtype (0 to 255).
+    2. T.ToDtype(torch.float32, scale=True):
+    Casts the tensor values to torch.float32.
+    Because scale=True, it also scales the pixel values from [0, 255] down to [0.0, 1.0] 
+    (dividing by 255). If scale=False (the default), the values would still be float32,
+     but remain in [0.0, 255.0].
+    """
+
     toTensor = T.Compose([T.ToImage(), T.ToDtype(torch.float32, scale=True)])
 
     train_and_valid_data = torchvision.datasets.FashionMNIST(
@@ -162,5 +179,5 @@ def train_conv_net():
 
 
 if __name__ == '__main__':
-    check_feature_maps_conv()
+   # check_feature_maps_conv()
     train_conv_net()
